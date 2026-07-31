@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa do Sorteio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2532;
+    --ink-2:#232F3F;
+    --paper:#F6F1E1;
+    --paper-2:#EDE5CD;
+    --gold:#C9992C;
+    --gold-dark:#96701A;
+    --seal:#B23B2E;
+    --seal-dark:#7C2820;
+    --text-on-ink:#F1ECDD;
+    --text-on-ink-dim:#9AA6B4;
+    --text-on-paper:#2A2117;
+    --text-on-paper-dim:#6B6153;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(201,153,44,0.08), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(178,59,46,0.08), transparent 40%);
+    color:var(--text-on-ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:48px 20px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  header{text-align:center;margin-bottom:56px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:14px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:44px;
+    line-height:1.05;
+    margin:0 0 12px;
+    color:var(--text-on-ink);
+  }
+  header p{
+    color:var(--text-on-ink-dim);
+    font-size:15px;
+    max-width:440px;
+    margin:0 auto;
+    line-height:1.6;
+  }
+  .stage{
+    display:none;
+  }
+  .stage.active{display:block;}
+  .card{
+    background:var(--paper);
+    border-radius:14px;
+    padding:32px;
+    color:var(--text-on-paper);
+    position:relative;
+    box-shadow:0 24px 48px rgba(0,0,0,0.28);
+  }
+  .card::before{
+    content:'';
+    position:absolute;
+    top:0;left:24px;right:24px;
+    height:0;
+    border-top:2px dashed var(--paper-2);
+    top:auto;
+  }
+  .step-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold-dark);
+    margin-bottom:6px;
+  }
+  .card h2{
+    font-family:'Fraunces',serif;
+    font-size:26px;
+    font-weight:600;
+    margin:0 0 6px;
+  }
+  .card .sub{
+    color:var(--text-on-paper-dim);
+    font-size:14px;
+    margin-bottom:24px;
+    line-height:1.5;
+  }
+  .input-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  input[type=text]{
+    flex:1;
+    background:#fff;
+    border:1.5px solid var(--paper-2);
+    border-radius:8px;
+    padding:12px 14px;
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    color:var(--text-on-paper);
+  }
+  input[type=text]:focus{
+    outline:none;
+    border-color:var(--gold);
+  }
+  button{
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:14px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    transition:transform 0.1s ease, opacity 0.15s ease;
+  }
+  button:active{transform:scale(0.97);}
+  .btn-add{
+    background:var(--ink);
+    color:var(--text-on-ink);
+    padding:0 20px;
+  }
+  .btn-primary{
+    background:var(--seal);
+    color:#fff;
+    padding:14px 22px;
+    font-size:15px;
+    font-weight:600;
+    width:100%;
+    margin-top:8px;
+  }
+  .btn-primary:disabled{
+    background:var(--paper-2);
+    color:var(--text-on-paper-dim);
+    cursor:not-allowed;
+  }
+  .btn-ghost{
+    background:transparent;
+    color:var(--text-on-paper-dim);
+    border:1.5px solid var(--paper-2);
+    padding:10px 18px;
+    font-size:13px;
+  }
+  .ticket-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-bottom:8px;
+  }
+  .ticket-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:#fff;
+    border:1.5px solid var(--paper-2);
+    border-radius:8px;
+    padding:10px 14px;
+  }
+  .ticket-item .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--gold-dark);
+    min-width:22px;
+  }
+  .ticket-item .name{
+    flex:1;
+    font-size:15px;
+  }
+  .ticket-item .del{
+    background:transparent;
+    color:var(--text-on-paper-dim);
+    font-size:18px;
+    line-height:1;
+    padding:2px 6px;
+    border-radius:6px;
+  }
+  .ticket-item .del:hover{background:var(--paper-2);color:var(--seal);}
+  .empty{
+    text-align:center;
+    color:var(--text-on-paper-dim);
+    font-size:13px;
+    padding:24px 0;
+    border:1.5px dashed var(--paper-2);
+    border-radius:8px;
+  }
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:24px;
+  }
+  .stage-track{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:32px;
+  }
+  .dot{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:var(--text-on-ink-dim);
+    padding:6px 12px;
+    border-radius:20px;
+    border:1px solid rgba(241,236,221,0.15);
+  }
+  .dot.on{
+    color:var(--ink);
+    background:var(--gold);
+    border-color:var(--gold);
+    font-weight:600;
+  }
+  #drawArea{
+    text-align:center;
+    padding:28px 0 10px;
+  }
+  .drum{
+    font-family:'Fraunces',serif;
+    font-size:20px;
+    color:var(--text-on-paper-dim);
+    margin-bottom:20px;
+    min-height:28px;
+  }
+  .reveal-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:8px;
+  }
+  .reveal-card{
+    display:flex;
+    align-items:center;
+    background:#fff;
+    border:1.5px solid var(--paper-2);
+    border-radius:10px;
+    padding:14px 18px;
+    text-align:left;
+    opacity:0;
+    transform:translateY(8px);
+    animation:pop 0.45s ease forwards;
+  }
+  @keyframes pop{
+    to{opacity:1;transform:translateY(0);}
+  }
+  .reveal-card .order{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--gold-dark);
+    width:34px;
+    flex-shrink:0;
+  }
+  .reveal-card .who{
+    flex:1;
+    font-size:16px;
+    font-weight:500;
+  }
+  .reveal-card .arrow{
+    color:var(--text-on-paper-dim);
+    margin:0 12px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .reveal-card .what{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:16px;
+    color:var(--seal-dark);
+    text-align:right;
+  }
+  .perf{
+    width:100%;
+    height:0;
+    border-top:2px dashed var(--paper-2);
+    margin:22px 0;
+  }
+  @media (max-width:520px){
+    h1{font-size:32px;}
+    .card{padding:22px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Casa do Sorteio</div>
+    <h1>Vamos sortear.</h1>
+    <p>Cadastre os prêmios, depois a fila de participantes, e puxe as fichas do tambor.</p>
+  </header>
+
+  <div class="stage-track">
+    <span class="dot on" id="dot1">01 · Prêmios</span>
+    <span class="dot" id="dot2">02 · Participantes</span>
+    <span class="dot" id="dot3">03 · Sorteio</span>
+  </div>
+
+  <div class="stage active" id="stage1">
+    <div class="card">
+      <div class="step-label">Passo 1</div>
+      <h2>O que será sorteado</h2>
+      <div class="sub">Adicione cada prêmio separadamente, na ordem que quiser que sejam distribuídos.</div>
+      <div class="input-row">
+        <input type="text" id="itemInput" placeholder="Ex.: Bicicleta">
+        <button class="btn-add" id="addItemBtn">Adicionar</button>
+      </div>
+      <div class="ticket-list" id="itemList"></div>
+      <div class="nav-row">
+        <span></span>
+        <button class="btn-primary" id="toStep2" style="width:auto;" disabled>Próximo: participantes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage2">
+    <div class="card">
+      <div class="step-label">Passo 2</div>
+      <h2>Quem participa</h2>
+      <div class="sub">Escreva os nomes na ordem em que serão chamados para receber um prêmio.</div>
+      <div class="input-row">
+        <input type="text" id="personInput" placeholder="Ex.: Ana Souza">
+        <button class="btn-add" id="addPersonBtn">Adicionar</button>
+      </div>
+      <div class="ticket-list" id="personList"></div>
+      <div class="nav-row">
+        <button class="btn-ghost" id="backTo1">Voltar</button>
+        <button class="btn-primary" id="toStep3" style="width:auto;" disabled>Próximo: sorteio</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage3">
+    <div class="card">
+      <div class="step-label">Passo 3</div>
+      <h2>Sorteio</h2>
+      <div class="sub">Cada participante, na ordem cadastrada, recebe um prêmio sorteado aleatoriamente.</div>
+      <div id="drawArea">
+        <button class="btn-primary" id="drawBtn">Girar o tambor</button>
+        <div class="drum" id="drumText"></div>
+        <div class="reveal-list" id="revealList"></div>
+      </div>
+      <div class="perf" id="perfLine" style="display:none;"></div>
+      <div class="nav-row">
+        <button class="btn-ghost" id="backTo2">Voltar</button>
+        <button class="btn-ghost" id="resetAll">Recomeçar tudo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let items = [];
+let people = [];
+
+const itemInput = document.getElementById('itemInput');
+const personInput = document.getElementById('personInput');
+const itemList = document.getElementById('itemList');
+const personList = document.getElementById('personList');
+const toStep2 = document.getElementById('toStep2');
+const toStep3 = document.getElementById('toStep3');
+const drawBtn = document.getElementById('drawBtn');
+const drumText = document.getElementById('drumText');
+const revealList = document.getElementById('revealList');
+const perfLine = document.getElementById('perfLine');
+
+function renderList(container, arr, onDelete){
+  container.innerHTML = '';
+  if(arr.length === 0){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = 'Nada adicionado ainda.';
+    container.appendChild(e);
+    return;
+  }
+  arr.forEach((val, i) => {
+    const row = document.createElement('div');
+    row.className = 'ticket-item';
+    row.innerHTML = `<span class="num">${String(i+1).padStart(2,'0')}</span><span class="name"></span><button class="del" aria-label="Remover">&times;</button>`;
+    row.querySelector('.name').textContent = val;
+    row.querySelector('.del').addEventListener('click', () => {
+      arr.splice(i,1);
+      onDelete();
+    });
+    container.appendChild(row);
+  });
+}
+
+function refreshItems(){
+  renderList(itemList, items, refreshItems);
+  toStep2.disabled = items.length === 0;
+}
+function refreshPeople(){
+  renderList(personList, people, refreshPeople);
+  toStep3.disabled = people.length === 0;
+}
+
+function addItem(){
+  const v = itemInput.value.trim();
+  if(!v) return;
+  items.push(v);
+  itemInput.value = '';
+  itemInput.focus();
+  refreshItems();
+}
+function addPerson(){
+  const v = personInput.value.trim();
+  if(!v) return;
+  people.push(v);
+  personInput.value = '';
+  personInput.focus();
+  refreshPeople();
+}
+
+document.getElementById('addItemBtn').addEventListener('click', addItem);
+itemInput.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); addItem(); }});
+
+document.getElementById('addPersonBtn').addEventListener('click', addPerson);
+personInput.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); addPerson(); }});
+
+function goTo(stageNum){
+  document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+  document.getElementById('stage'+stageNum).classList.add('active');
+  document.querySelectorAll('.dot').forEach(d => d.classList.remove('on'));
+  document.getElementById('dot'+stageNum).classList.add('on');
+}
+
+toStep2.addEventListener('click', () => goTo(2));
+document.getElementById('backTo1').addEventListener('click', () => goTo(1));
+toStep3.addEventListener('click', () => { prepareDraw(); goTo(3); });
+document.getElementById('backTo2').addEventListener('click', () => goTo(2));
+
+document.getElementById('resetAll').addEventListener('click', () => {
+  items = [];
+  people = [];
+  refreshItems();
+  refreshPeople();
+  revealList.innerHTML = '';
+  drumText.textContent = '';
+  perfLine.style.display = 'none';
+  drawBtn.disabled = false;
+  drawBtn.style.display = 'inline-block';
+  goTo(1);
+});
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function prepareDraw(){
+  revealList.innerHTML = '';
+  drumText.textContent = '';
+  perfLine.style.display = 'none';
+  drawBtn.disabled = false;
+  drawBtn.style.display = 'inline-block';
+  drawBtn.textContent = 'Girar o tambor';
+}
+
+drawBtn.addEventListener('click', () => {
+  drawBtn.disabled = true;
+  const drawnItems = shuffle(items);
+  const pairs = people.map((p, i) => ({
+    person: p,
+    prize: drawnItems[i % drawnItems.length]
+  }));
+
+  let step = 0;
+  const spinFrames = ['Embaralhando as fichas...', 'Girando o tambor...', 'Sorteando...'];
+  let frame = 0;
+  const spin = setInterval(() => {
+    drumText.textContent = spinFrames[frame % spinFrames.length];
+    frame++;
+  }, 260);
+
+  setTimeout(() => {
+    clearInterval(spin);
+    drumText.textContent = 'Resultado:';
+    perfLine.style.display = 'block';
+    revealNext();
+  }, 900);
+
+  function revealNext(){
+    if(step >= pairs.length){
+      drawBtn.style.display = 'none';
+      return;
+    }
+    const pair = pairs[step];
+    const row = document.createElement('div');
+    row.className = 'reveal-card';
+    row.style.animationDelay = '0s';
+    row.innerHTML = `<span class="order">${String(step+1).padStart(2,'0')}</span><span class="who"></span><span class="arrow">recebe</span><span class="what"></span>`;
+    row.querySelector('.who').textContent = pair.person;
+    row.querySelector('.what').textContent = pair.prize;
+    revealList.appendChild(row);
+    step++;
+    setTimeout(revealNext, 380);
+  }
+});
+
+refreshItems();
+refreshPeople();
+</script>
+</body>
+</html>
